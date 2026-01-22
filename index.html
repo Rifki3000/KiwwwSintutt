@@ -1,0 +1,718 @@
+<!doctype html>
+<html lang="id" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz Cinta untuk Sinta 💕</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&amp;family=Quicksand:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="/_sdk/element_sdk.js"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+    
+    /* Font Styles */
+    .font-handwritten { font-family: 'Caveat', cursive; }
+    .font-rounded { font-family: 'Quicksand', sans-serif; }
+    
+    /* Gradient Background */
+    .love-gradient {
+      background: linear-gradient(135deg, #fce4ec 0%, #f8bbd9 25%, #e1bee7 50%, #d1c4e9 75%, #fff3e0 100%);
+    }
+    
+    /* Floating Hearts Animation */
+    @keyframes float {
+      0%, 100% { transform: translateY(0) rotate(0deg); opacity: 0.7; }
+      50% { transform: translateY(-20px) rotate(10deg); opacity: 1; }
+    }
+    
+    @keyframes sparkle {
+      0%, 100% { opacity: 0.3; transform: scale(0.8); }
+      50% { opacity: 1; transform: scale(1.2); }
+    }
+    
+    @keyframes pulse-heart {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+    
+    @keyframes fade-in-up {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    @keyframes slide-in {
+      from { opacity: 0; transform: translateX(-30px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    
+    @keyframes heart-burst {
+      0% { transform: scale(0) rotate(0deg); opacity: 1; }
+      50% { transform: scale(1.5) rotate(15deg); opacity: 0.8; }
+      100% { transform: scale(0) rotate(-15deg) translateY(-100px); opacity: 0; }
+    }
+    
+    .float-animation { animation: float 3s ease-in-out infinite; }
+    .sparkle-animation { animation: sparkle 2s ease-in-out infinite; }
+    .pulse-heart { animation: pulse-heart 1.5s ease-in-out infinite; }
+    .fade-in-up { animation: fade-in-up 0.8s ease-out forwards; }
+    .slide-in { animation: slide-in 0.6s ease-out forwards; }
+    
+    /* Staggered animations */
+    .delay-100 { animation-delay: 0.1s; }
+    .delay-200 { animation-delay: 0.2s; }
+    .delay-300 { animation-delay: 0.3s; }
+    .delay-400 { animation-delay: 0.4s; }
+    
+    /* Button hover effects */
+    .answer-btn {
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .answer-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+      transition: left 0.5s ease;
+    }
+    
+    .answer-btn:hover::before {
+      left: 100%;
+    }
+    
+    .answer-btn:hover {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 10px 30px rgba(236, 72, 153, 0.3);
+    }
+    
+    /* Click heart effect container */
+    .heart-click {
+      position: fixed;
+      pointer-events: none;
+      z-index: 1000;
+      animation: heart-burst 1s ease-out forwards;
+    }
+    
+    /* Progress bar */
+    .progress-fill {
+      transition: width 0.5s ease;
+    }
+    
+    /* Decorative elements */
+    .floating-element {
+      position: absolute;
+      pointer-events: none;
+      opacity: 0.6;
+    }
+    
+    /* Screen transitions */
+    .screen {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+    
+    .screen.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    
+    /* Scrollbar styling */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    
+    ::-webkit-scrollbar-track {
+      background: rgba(255,255,255,0.3);
+      border-radius: 10px;
+    }
+    
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, #f472b6, #a78bfa);
+      border-radius: 10px;
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full font-rounded"><!-- Audio Element (akan dihandle khusus karena autoplay restrictions) -->
+  <audio id="bgMusic" loop preload="auto"><source src="https://media1.vocaroo.com/mp3/15dvWFxWhccY" type="audio/mpeg">
+  </audio><!-- Main Container -->
+  <div id="app" class="h-full w-full love-gradient overflow-auto relative"><!-- Floating Decorative Elements -->
+   <div id="floatingElements" class="fixed inset-0 pointer-events-none overflow-hidden"></div><!-- Opening Screen -->
+   <div id="openingScreen" class="screen active min-h-full flex flex-col items-center justify-center p-6 relative z-10">
+    <div class="text-center max-w-md mx-auto"><!-- Main Heart -->
+     <div class="text-8xl mb-6 pulse-heart">
+      💕
+     </div><!-- Title -->
+     <h1 id="mainTitle" class="font-handwritten text-5xl md:text-6xl text-pink-600 mb-4 fade-in-up">Untuk Sinta 💕</h1><!-- Subtitle -->
+     <p id="subtitle" class="font-handwritten text-2xl md:text-3xl text-purple-500 mb-8 fade-in-up delay-100">Seseorang yang berarti bagiku</p><!-- Romantic Opening Message -->
+     <div class="bg-white/60 backdrop-blur-sm rounded-3xl p-6 mb-8 shadow-lg fade-in-up delay-200">
+      <p class="text-gray-700 leading-relaxed text-lg"><span class="text-pink-500 font-handwritten text-2xl">Hai Sayang... 🌸</span> <br><br>
+        Aku membuat sesuatu yang spesial untukmu. Sebuah quiz kecil yang penuh cinta, yang kubuat sambil memikirkanmu. <br><br>
+        Setiap pertanyaan adalah caraku untuk menunjukkan betapa berartinya kamu di hidupku. Jadi, bersiaplah untuk tersenyum ya! <br><br><span class="text-purple-500 font-handwritten text-xl">— Dengan sepenuh hati 💖</span></p>
+     </div><!-- Start Button --> <button id="startBtn" onclick="startQuiz()" class="answer-btn bg-gradient-to-r from-pink-400 to-purple-400 text-white font-semibold text-xl px-10 py-4 rounded-full shadow-xl hover:from-pink-500 hover:to-purple-500 fade-in-up delay-300"> Mulai Quiz Cinta 💝 </button> <!-- Music hint -->
+     <p class="text-sm text-pink-400 mt-6 fade-in-up delay-400">🎵 Sentuh layar untuk mengaktifkan musik 🎵</p>
+    </div>
+   </div><!-- Quiz Screen -->
+   <div id="quizScreen" class="screen min-h-full flex flex-col items-center justify-center p-6 relative z-10 hidden">
+    <div class="w-full max-w-lg mx-auto"><!-- Progress Bar -->
+     <div class="mb-8">
+      <div class="flex justify-between text-sm text-purple-600 mb-2"><span id="questionCounter" class="font-semibold">Pertanyaan 1/15</span> <span id="progressText">💕</span>
+      </div>
+      <div class="h-3 bg-white/50 rounded-full overflow-hidden shadow-inner">
+       <div id="progressBar" class="progress-fill h-full bg-gradient-to-r from-pink-400 to-purple-400 rounded-full" style="width: 0%"></div>
+      </div>
+     </div><!-- Question Card -->
+     <div class="bg-white/70 backdrop-blur-sm rounded-3xl p-8 shadow-xl mb-6"><!-- Question Number Heart -->
+      <div class="text-center mb-4"><span id="questionHeart" class="text-4xl pulse-heart">💖</span>
+      </div><!-- Question Text -->
+      <h2 id="questionText" class="font-handwritten text-2xl md:text-3xl text-gray-700 text-center mb-8 leading-relaxed">Loading pertanyaan...</h2><!-- Answer Options -->
+      <div id="answerContainer" class="space-y-4"><!-- Answers will be inserted here -->
+      </div>
+     </div><!-- Encouragement Text -->
+     <p id="encouragement" class="text-center text-purple-500 font-handwritten text-xl">Kamu hebat, Sayang! 💕</p>
+    </div>
+   </div><!-- Result Screen -->
+   <div id="resultScreen" class="screen min-h-full flex flex-col items-center justify-center p-6 relative z-10 hidden">
+    <div class="w-full max-w-lg mx-auto text-center"><!-- Celebration -->
+     <div class="text-6xl mb-6"><span class="inline-block pulse-heart">💕</span> <span class="inline-block pulse-heart delay-100">✨</span> <span class="inline-block pulse-heart delay-200">💖</span>
+     </div><!-- Score -->
+     <div class="bg-white/70 backdrop-blur-sm rounded-3xl p-8 shadow-xl mb-8">
+      <h2 class="font-handwritten text-4xl md:text-5xl text-pink-600 mb-4">Quiz Selesai! 🎉</h2>
+      <div class="text-6xl font-bold text-purple-500 mb-4"><span id="finalScore">0</span>/15
+      </div>
+      <p id="scoreLabel" class="text-xl text-gray-600 mb-6">💕</p><!-- Personal Love Message -->
+      <div id="loveMessage" class="bg-gradient-to-br from-pink-100 to-purple-100 rounded-2xl p-6 text-left">
+       <p class="font-handwritten text-2xl text-pink-600 mb-4">Untuk Sinta tersayang... 💕</p>
+       <p id="personalMessage" class="text-gray-700 leading-relaxed">Loading pesan...</p>
+      </div>
+     </div><!-- Action Buttons -->
+     <div class="space-y-4"><button onclick="restartQuiz()" class="answer-btn bg-gradient-to-r from-pink-400 to-purple-400 text-white font-semibold text-lg px-8 py-4 rounded-full shadow-xl hover:from-pink-500 hover:to-purple-500 w-full"> Main Lagi 💝 </button>
+      <p class="font-handwritten text-xl text-purple-500 mt-6">Terima kasih sudah bermain, Sayang 🌸<br>
+        Aku sayang kamu! 💕</p>
+     </div>
+    </div>
+   </div>
+  </div>
+  <script>
+    // ========================================
+    // KONFIGURASI DEFAULT
+    // ========================================
+    const defaultConfig = {
+      recipient_name: 'Sinta',
+      opening_title: 'Untuk Sinta 💕',
+      opening_subtitle: 'Seseorang yang berarti bagiku',
+      primary_color: '#ec4899',      // Pink-500
+      secondary_color: '#a855f7',    // Purple-500
+      background_color: '#fce4ec',   // Pink-50
+      text_color: '#374151',         // Gray-700
+      accent_color: '#f472b6'        // Pink-400
+    };
+    
+    // ========================================
+    // DATA QUIZ - 15 PERTANYAAN ROMANTIS
+    // ========================================
+    const quizData = [
+      {
+        question: "Kalau aku adalah bunga, kamu akan jadi apa untukku? 🌸",
+        answers: [
+          { text: "Matahari yang menyinarimu setiap hari ☀️", points: 3 },
+          { text: "Air yang merawatmu dengan lembut 💧", points: 3 },
+          { text: "Tanah tempat kamu tumbuh dengan aman 🌱", points: 3 },
+          { text: "Angin yang menemanimu bernyanyi 🍃", points: 2 }
+        ]
+      },
+      {
+        question: "Apa yang pertama kali kamu pikirkan saat bangun tidur? 💭",
+        answers: [
+          { text: "Kamu, tentu saja! 💕", points: 3 },
+          { text: "Sarapan dulu, baru kamu 😋", points: 2 },
+          { text: "HP buat chat kamu 📱", points: 3 },
+          { text: "Mimpi indah tentang kita 🌙", points: 3 }
+        ]
+      },
+      {
+        question: "Kalau kita jadi pasangan di film, genre apa yang cocok? 🎬",
+        answers: [
+          { text: "Romantis yang bikin baper 💕", points: 3 },
+          { text: "Komedi romantis yang lucu 😂", points: 3 },
+          { text: "Petualangan berdua yang seru 🌍", points: 2 },
+          { text: "Drama yang penuh air mata bahagia 😭", points: 2 }
+        ]
+      },
+      {
+        question: "Hal kecil apa yang bikin kamu senyum kalau ingat aku? 😊",
+        answers: [
+          { text: "Cara kamu ketawa 💕", points: 3 },
+          { text: "Pesan-pesan manismu 💬", points: 3 },
+          { text: "Saat kamu perhatian sama aku 🥰", points: 3 },
+          { text: "Semuanya! Kamu selalu bikin aku senyum 😍", points: 3 }
+        ]
+      },
+      {
+        question: "Kalau aku kasih kamu bintang, kamu mau berapa? ⭐",
+        answers: [
+          { text: "Satu aja, yang paling terang kayak kamu 🌟", points: 3 },
+          { text: "Sejuta, biar bisa bikin galaksi cinta 💫", points: 3 },
+          { text: "Nggak perlu bintang, kamu sudah cukup ✨", points: 3 },
+          { text: "Semua bintang di langit! 🌌", points: 2 }
+        ]
+      },
+      {
+        question: "Kalau aku adalah lagu, kamu mau putar aku berapa kali? 🎵",
+        answers: [
+          { text: "Repeat forever sampai bosan... tapi nggak akan pernah bosan 🔁", points: 3 },
+          { text: "Setiap hari, jadi soundtrack hidupku 🎶", points: 3 },
+          { text: "Pas lagi kangen aja... jadi sering banget 💕", points: 3 },
+          { text: "Sekali aja, tapi yang lama banget 🎧", points: 2 }
+        ]
+      },
+      {
+        question: "Kenangan apa yang paling kamu ingat tentang kita? 💭",
+        answers: [
+          { text: "Pertama kali kita ketemu 💕", points: 3 },
+          { text: "Saat kita tertawa bareng 😂", points: 3 },
+          { text: "Momen-momen kecil yang manis 🍬", points: 3 },
+          { text: "Semua! Semuanya berharga ✨", points: 3 }
+        ]
+      },
+      {
+        question: "Kalau kamu bisa kasih aku satu hal, apa itu? 🎁",
+        answers: [
+          { text: "Cinta yang tulus selamanya 💕", points: 3 },
+          { text: "Kebahagiaan tanpa batas 😊", points: 3 },
+          { text: "Waktu berdua yang lebih banyak ⏰", points: 3 },
+          { text: "Pelukan hangat setiap hari 🤗", points: 3 }
+        ]
+      },
+      {
+        question: "Aku adalah... buat kamu? 🥺",
+        answers: [
+          { text: "Segalanya 💕", points: 3 },
+          { text: "Rumah yang selalu kurindukan 🏠", points: 3 },
+          { text: "Alasan untuk tersenyum setiap hari 😊", points: 3 },
+          { text: "Separuh jiwaku ✨", points: 3 }
+        ]
+      },
+      {
+        question: "Kalau kita terpisah jauh, apa yang kamu lakukan? 🌍",
+        answers: [
+          { text: "Video call setiap hari 📱", points: 3 },
+          { text: "Kirim foto dan cerita seru 📸", points: 3 },
+          { text: "Hitung hari sampai ketemu lagi 📅", points: 3 },
+          { text: "Semua cara biar tetap dekat! 💕", points: 3 }
+        ]
+      },
+      {
+        question: "Kata apa yang menggambarkan perasaanmu ke aku? 💬",
+        answers: [
+          { text: "Cinta 💕", points: 3 },
+          { text: "Bahagia 😊", points: 3 },
+          { text: "Hangat 🔥", points: 3 },
+          { text: "Semuanya! Nggak cukup satu kata 💖", points: 3 }
+        ]
+      },
+      {
+        question: "Kalau aku jadi cuaca, aku mau jadi apa untukmu? 🌤️",
+        answers: [
+          { text: "Matahari yang menghangatkan harimu ☀️", points: 3 },
+          { text: "Hujan yang menemanimu tidur 🌧️", points: 3 },
+          { text: "Pelangi setelah badai 🌈", points: 3 },
+          { text: "Angin sejuk yang membelai lembut 🍃", points: 2 }
+        ]
+      },
+      {
+        question: "10 tahun lagi, kamu mau kita gimana? 🔮",
+        answers: [
+          { text: "Tetap bersama dan semakin kuat 💪", points: 3 },
+          { text: "Membangun keluarga kecil bahagia 👨‍👩‍👧", points: 3 },
+          { text: "Menjelajah dunia berdua 🌍", points: 3 },
+          { text: "Masih jatuh cinta setiap hari 💕", points: 3 }
+        ]
+      },
+      {
+        question: "Hal apa yang bikin hubungan kita spesial? ✨",
+        answers: [
+          { text: "Kita bisa jadi diri sendiri 💕", points: 3 },
+          { text: "Saling mengerti tanpa kata 🤝", points: 3 },
+          { text: "Selalu ada tawa di antara kita 😂", points: 3 },
+          { text: "Cinta yang tumbuh setiap hari 🌱", points: 3 }
+        ]
+      },
+      {
+        question: "Terakhir, apa yang mau kamu bilang ke aku sekarang? 💌",
+        answers: [
+          { text: "Aku sayang kamu! 💕", points: 3 },
+          { text: "Terima kasih sudah ada 🙏", points: 3 },
+          { text: "Kamu yang terbaik! 🏆", points: 3 },
+          { text: "Aku nggak sabar ketemu kamu 🥰", points: 3 }
+        ]
+      }
+    ];
+    
+    // ========================================
+    // STATE QUIZ
+    // ========================================
+    let currentQuestion = 0;
+    let score = 0;
+    let musicStarted = false;
+    
+    // ========================================
+    // PESAN HASIL BERDASARKAN SKOR
+    // ========================================
+    const loveMessages = {
+      perfect: `Sayang, kamu luar biasa! 💕
+
+Setiap jawaban yang kamu pilih menunjukkan betapa dalam perasaanmu. Aku nggak menyangka bisa seberuntung ini memilikimu.
+
+Kamu adalah hadiah terindah yang pernah aku terima. Terima kasih sudah mencintaiku dengan begitu tulus. Aku berjanji akan selalu menjaga cinta kita, merawatnya seperti bunga yang paling berharga.
+
+Aku mencintaimu lebih dari yang bisa kuungkapkan dengan kata-kata. Kamu adalah rumahku, kebahagiaanku, dan masa depanku. 
+
+Selamanya milikmu 💖`,
+
+      high: `Sayang yang kusayangi... 💕
+
+Kamu memang selalu bisa bikin aku tersenyum! Jawaban-jawabanmu menunjukkan betapa spesialnya kamu.
+
+Setiap hari bersamamu adalah anugerah. Kamu mengajariku arti cinta yang sesungguhnya — yang sabar, yang pengertian, yang selalu ada.
+
+Aku bersyukur memilikimu. Kamu adalah alasanku untuk menjadi lebih baik setiap hari. Terima kasih sudah memilihku, sayang.
+
+Dengan segenap cinta 💖`,
+
+      medium: `Untuk Sinta tersayang... 💕
+
+Kamu tahu nggak? Apapun jawabanmu, kamu tetap yang paling spesial di hatiku. Quiz ini cuma cara kecilku untuk menunjukkan bahwa aku selalu memikirkanmu.
+
+Terima kasih sudah mau meluangkan waktu untuk ini. Terima kasih sudah selalu ada. Terima kasih sudah jadi kamu.
+
+Aku akan terus belajar mencintaimu lebih baik setiap hari. Karena kamu layak mendapatkan cinta yang paling indah.
+
+Selalu untukmu 💖`,
+
+      default: `Sayang... 💕
+
+Nggak peduli berapa pun skornya, yang penting adalah kamu. Kamu sudah membuat hidupku jauh lebih berwarna hanya dengan ada di dalamnya.
+
+Quiz ini mungkin sudah selesai, tapi cerita cinta kita baru dimulai. Aku ingin menulis banyak chapter indah bersamamu.
+
+Terima kasih sudah menjadi bagian dari hidupku. Aku mencintaimu apa adanya, sekarang dan selamanya.
+
+Sepenuh hati 💖`
+    };
+    
+    // ========================================
+    // ELEMENT SDK SETUP
+    // ========================================
+    const elementSdkConfig = {
+      defaultConfig,
+      
+      onConfigChange: async (config) => {
+        // Update opening screen texts
+        document.getElementById('mainTitle').textContent = config.opening_title || defaultConfig.opening_title;
+        document.getElementById('subtitle').textContent = config.opening_subtitle || defaultConfig.opening_subtitle;
+        
+        // Update any recipient name references
+        const recipientName = config.recipient_name || defaultConfig.recipient_name;
+        updateRecipientName(recipientName);
+      },
+      
+      mapToCapabilities: (config) => ({
+        recolorables: [
+          {
+            get: () => config.background_color || defaultConfig.background_color,
+            set: (value) => {
+              config.background_color = value;
+              window.elementSdk.setConfig({ background_color: value });
+            }
+          },
+          {
+            get: () => config.primary_color || defaultConfig.primary_color,
+            set: (value) => {
+              config.primary_color = value;
+              window.elementSdk.setConfig({ primary_color: value });
+            }
+          },
+          {
+            get: () => config.text_color || defaultConfig.text_color,
+            set: (value) => {
+              config.text_color = value;
+              window.elementSdk.setConfig({ text_color: value });
+            }
+          }
+        ],
+        borderables: [],
+        fontEditable: undefined,
+        fontSizeable: undefined
+      }),
+      
+      mapToEditPanelValues: (config) => new Map([
+        ['recipient_name', config.recipient_name || defaultConfig.recipient_name],
+        ['opening_title', config.opening_title || defaultConfig.opening_title],
+        ['opening_subtitle', config.opening_subtitle || defaultConfig.opening_subtitle]
+      ])
+    };
+    
+    // ========================================
+    // FUNGSI UPDATE NAMA PENERIMA
+    // ========================================
+    function updateRecipientName(name) {
+      // Update love messages with recipient name
+      const messages = document.querySelectorAll('.recipient-name');
+      messages.forEach(el => {
+        el.textContent = name;
+      });
+    }
+    
+    // ========================================
+    // FUNGSI MUSIK
+    // ========================================
+    function tryPlayMusic() {
+      if (musicStarted) return;
+      
+      const audio = document.getElementById('bgMusic');
+      audio.volume = 0.3;
+      
+      audio.play().then(() => {
+        musicStarted = true;
+        console.log('Music started playing');
+      }).catch(err => {
+        console.log('Music autoplay blocked, waiting for interaction');
+      });
+    }
+    
+    // ========================================
+    // EFEK HATI SAAT KLIK
+    // ========================================
+    function createHeartEffect(x, y) {
+      const hearts = ['💕', '💖', '💗', '💓', '💝', '❤️', '🩷'];
+      const heart = document.createElement('div');
+      heart.className = 'heart-click';
+      heart.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+      heart.style.left = x + 'px';
+      heart.style.top = y + 'px';
+      heart.style.fontSize = (20 + Math.random() * 20) + 'px';
+      document.body.appendChild(heart);
+      
+      setTimeout(() => heart.remove(), 1000);
+    }
+    
+    // ========================================
+    // FLOATING ELEMENTS BACKGROUND
+    // ========================================
+    function createFloatingElements() {
+      const container = document.getElementById('floatingElements');
+      const elements = ['💖', '💕', '🌸', '✨', '💗', '🩷', '❤️', '💜', '🌷', '⭐'];
+      
+      for (let i = 0; i < 20; i++) {
+        const el = document.createElement('div');
+        el.className = 'floating-element float-animation';
+        el.textContent = elements[Math.floor(Math.random() * elements.length)];
+        el.style.left = Math.random() * 100 + '%';
+        el.style.top = Math.random() * 100 + '%';
+        el.style.fontSize = (15 + Math.random() * 25) + 'px';
+        el.style.animationDelay = Math.random() * 3 + 's';
+        el.style.animationDuration = (3 + Math.random() * 2) + 's';
+        container.appendChild(el);
+      }
+    }
+    
+    // ========================================
+    // FUNGSI NAVIGASI LAYAR
+    // ========================================
+    function showScreen(screenId) {
+      // Hide all screens
+      document.querySelectorAll('.screen').forEach(screen => {
+        screen.classList.remove('active');
+        screen.classList.add('hidden');
+      });
+      
+      // Show target screen
+      const targetScreen = document.getElementById(screenId);
+      targetScreen.classList.remove('hidden');
+      
+      // Trigger animation
+      setTimeout(() => {
+        targetScreen.classList.add('active');
+      }, 50);
+    }
+    
+    // ========================================
+    // MULAI QUIZ
+    // ========================================
+    function startQuiz() {
+      tryPlayMusic();
+      currentQuestion = 0;
+      score = 0;
+      showScreen('quizScreen');
+      displayQuestion();
+    }
+    
+    // ========================================
+    // TAMPILKAN PERTANYAAN
+    // ========================================
+    function displayQuestion() {
+      const question = quizData[currentQuestion];
+      
+      // Update progress
+      const progress = ((currentQuestion + 1) / quizData.length) * 100;
+      document.getElementById('progressBar').style.width = progress + '%';
+      document.getElementById('questionCounter').textContent = `Pertanyaan ${currentQuestion + 1}/${quizData.length}`;
+      
+      // Update progress emoji
+      const progressEmojis = ['💕', '💖', '💗', '💓', '💝', '❤️', '🩷', '💜', '💙', '💚', '💛', '🧡', '❣️', '💞', '💟'];
+      document.getElementById('progressText').textContent = progressEmojis[currentQuestion % progressEmojis.length];
+      
+      // Update question
+      document.getElementById('questionText').textContent = question.question;
+      
+      // Shuffle and display answers
+      const shuffledAnswers = [...question.answers].sort(() => Math.random() - 0.5);
+      const container = document.getElementById('answerContainer');
+      container.innerHTML = '';
+      
+      shuffledAnswers.forEach((answer, index) => {
+        const btn = document.createElement('button');
+        btn.className = 'answer-btn w-full bg-white/80 hover:bg-gradient-to-r hover:from-pink-100 hover:to-purple-100 text-gray-700 font-medium text-left px-6 py-4 rounded-2xl shadow-md border-2 border-transparent hover:border-pink-300 slide-in';
+        btn.style.animationDelay = (index * 0.1) + 's';
+        btn.textContent = answer.text;
+        btn.onclick = () => selectAnswer(answer.points);
+        container.appendChild(btn);
+      });
+      
+      // Update encouragement
+      const encouragements = [
+        'Kamu hebat, Sayang! 💕',
+        'Jawab dengan hatimu 💖',
+        'Kamu pasti bisa! 🌸',
+        'Aku percaya padamu ✨',
+        'Semangat, Cinta! 💗',
+        'Kamu luar biasa! 🌷',
+        'Terus ya, Sayang 💕',
+        'Hampir selesai! 💖'
+      ];
+      document.getElementById('encouragement').textContent = encouragements[Math.floor(Math.random() * encouragements.length)];
+    }
+    
+    // ========================================
+    // PILIH JAWABAN
+    // ========================================
+    function selectAnswer(points) {
+      tryPlayMusic();
+      score += points;
+      
+      // Visual feedback
+      const questionHeart = document.getElementById('questionHeart');
+      questionHeart.textContent = '💝';
+      
+      setTimeout(() => {
+        questionHeart.textContent = '💖';
+        currentQuestion++;
+        
+        if (currentQuestion < quizData.length) {
+          displayQuestion();
+        } else {
+          showResults();
+        }
+      }, 500);
+    }
+    
+    // ========================================
+    // TAMPILKAN HASIL
+    // ========================================
+    function showResults() {
+      showScreen('resultScreen');
+      
+      const maxScore = quizData.length * 3;
+      const percentage = (score / maxScore) * 100;
+      
+      // Animated score counter
+      const finalScoreEl = document.getElementById('finalScore');
+      let displayScore = 0;
+      const scoreInterval = setInterval(() => {
+        displayScore++;
+        finalScoreEl.textContent = displayScore;
+        if (displayScore >= score) {
+          clearInterval(scoreInterval);
+        }
+      }, 100);
+      
+      // Score label
+      let scoreLabel = '';
+      let message = '';
+      
+      if (percentage >= 95) {
+        scoreLabel = '💕 Perfect Love! 💕';
+        message = loveMessages.perfect;
+      } else if (percentage >= 80) {
+        scoreLabel = '💖 Amazing! 💖';
+        message = loveMessages.high;
+      } else if (percentage >= 60) {
+        scoreLabel = '💗 Sweet! 💗';
+        message = loveMessages.medium;
+      } else {
+        scoreLabel = '💕 Lovely! 💕';
+        message = loveMessages.default;
+      }
+      
+      document.getElementById('scoreLabel').textContent = scoreLabel;
+      document.getElementById('personalMessage').textContent = message;
+      
+      // Create celebration hearts
+      for (let i = 0; i < 20; i++) {
+        setTimeout(() => {
+          createHeartEffect(
+            Math.random() * window.innerWidth,
+            Math.random() * window.innerHeight
+          );
+        }, i * 150);
+      }
+    }
+    
+    // ========================================
+    // RESTART QUIZ
+    // ========================================
+    function restartQuiz() {
+      currentQuestion = 0;
+      score = 0;
+      showScreen('openingScreen');
+    }
+    
+    // ========================================
+    // INISIALISASI
+    // ========================================
+    document.addEventListener('DOMContentLoaded', () => {
+      // Create floating background elements
+      createFloatingElements();
+      
+      // Initialize Element SDK if available
+      if (window.elementSdk) {
+        window.elementSdk.init(elementSdkConfig);
+      }
+    });
+    
+    // Handle click for heart effects and music
+    document.addEventListener('click', (e) => {
+      createHeartEffect(e.clientX, e.clientY);
+      tryPlayMusic();
+    });
+    
+    // Handle touch for mobile
+    document.addEventListener('touchstart', (e) => {
+      if (e.touches.length > 0) {
+        createHeartEffect(e.touches[0].clientX, e.touches[0].clientY);
+        tryPlayMusic();
+      }
+    });
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9c1c538c00dfd865',t:'MTc2OTA1NjMzNS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
